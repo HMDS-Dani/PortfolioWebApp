@@ -479,6 +479,10 @@ main,
     overflow: hidden;
   }
 
+  #hero .hero__profile-bg::before {
+    content: none;
+  }
+
   #hero .hero__profile-bg::after {
     display: none;
   }
@@ -1841,11 +1845,47 @@ main,
   }
 }
 
-@media (max-width: 640px) {
+@media (max-width: 767px) {
   .project-card__head {
+    align-items: center;
+    gap: 8px;
     padding-right: 0;
   }
 
+  .project-card:has(.project-card__badge) .project-card__head {
+    padding-right: 74px;
+  }
+
+  .project-card__icon-wrap {
+    width: 30px;
+    height: 30px;
+    border-radius: 9px;
+    flex-shrink: 0;
+    align-self: center;
+  }
+
+  .project-card__icon-wrap svg {
+    display: block;
+  }
+
+  .project-card__title {
+    flex: 1;
+    min-width: 0;
+    font-size: clamp(14px, 3.9vw, 16px);
+    line-height: 1.25;
+    padding-top: 1px;
+  }
+
+  .project-card__badge {
+    top: 12px;
+    right: 12px;
+    padding: 4px 8px;
+    font-size: 9px;
+    letter-spacing: 0.05em;
+  }
+}
+
+@media (max-width: 640px) {
   .project-card__body {
     padding: 20px;
   }
