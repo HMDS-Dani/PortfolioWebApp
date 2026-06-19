@@ -1,10 +1,10 @@
 'use client';
 
-import { useCallback, useState } from 'react';
 import { motion, type Variants } from 'framer-motion';
 import Section from '@/components/ui/Section';
 import FadeUp from '@/components/ui/FadeUp';
 import { staggerContainer, viewport } from '@/lib/animations';
+import { useTouchFlip } from '@/lib/useTouchFlip';
 import type { BlogPost, BlogSection as BlogSectionData } from '@/types';
 import { FiArrowUpRight, FiClock, FiRotateCw } from 'react-icons/fi';
 
@@ -39,12 +39,7 @@ function isLongExcerpt(excerpt: string) {
 }
 
 export default function BlogSection({ blogs, section }: BlogSectionProps) {
-  const [flippedId, setFlippedId] = useState<string | null>(null);
-
-  const toggleFlip = useCallback((id: string) => {
-    if (!window.matchMedia('(hover: none)').matches) return;
-    setFlippedId((prev) => (prev === id ? null : id));
-  }, []);
+  const { flippedId, animatingId, toggleFlip, handleFlipTransitionEnd } = useTouchFlip();
 
   if (blogs.length === 0) return null;
 
@@ -79,6 +74,7 @@ export default function BlogSection({ blogs, section }: BlogSectionProps) {
           const excerpt = post.excerpt.trim();
           const flippable = isLongExcerpt(excerpt);
           const isFlipped = flippedId === post.id;
+          const isAnimating = animatingId === post.id;
 
           return (
             <motion.div key={post.id} variants={blogStaggerItem} className="blog-grid__item">
@@ -89,7 +85,9 @@ export default function BlogSection({ blogs, section }: BlogSectionProps) {
                 excerpt={excerpt}
                 flippable={flippable}
                 isFlipped={isFlipped}
+                isAnimating={isAnimating}
                 onToggleFlip={() => toggleFlip(post.id)}
+                onFlipTransitionEnd={(event) => handleFlipTransitionEnd(post.id, event)}
               />
             </motion.div>
           );
@@ -106,7 +104,9 @@ interface BlogCardProps {
   excerpt: string;
   flippable: boolean;
   isFlipped: boolean;
+  isAnimating: boolean;
   onToggleFlip: () => void;
+  onFlipTransitionEnd: (event: React.TransitionEvent<HTMLDivElement>) => void;
 }
 
 function BlogCard({
@@ -116,7 +116,9 @@ function BlogCard({
   excerpt,
   flippable,
   isFlipped,
+  isAnimating,
   onToggleFlip,
+  onFlipTransitionEnd,
 }: BlogCardProps) {
   const href = post.url.trim();
   const wrapClass = [
@@ -124,6 +126,7 @@ function BlogCard({
     `blog-card-wrap--accent-${accent}`,
     flippable ? 'blog-card-wrap--flippable' : '',
     isFlipped ? 'blog-card-wrap--flipped' : '',
+    isAnimating ? 'blog-card-wrap--animating' : '',
   ]
     .filter(Boolean)
     .join(' ');
@@ -146,7 +149,7 @@ function BlogCard({
 
   return (
     <div className={wrapClass} {...cardProps}>
-      <div className="blog-card-flip">
+      <div className="blog-card-flip" onTransitionEnd={onFlipTransitionEnd}>
         <article className="blog-card blog-card--front">
           <div className="blog-card__shine" aria-hidden />
           <div className="blog-card__body">

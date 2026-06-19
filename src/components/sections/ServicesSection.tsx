@@ -1,10 +1,10 @@
 'use client';
 
-import { useCallback, useState } from 'react';
 import { motion, type Variants } from 'framer-motion';
 import Section from '@/components/ui/Section';
 import FadeUp from '@/components/ui/FadeUp';
 import { staggerContainer, viewport } from '@/lib/animations';
+import { useTouchFlip } from '@/lib/useTouchFlip';
 import type { Service, ServicesSection as ServicesSectionData } from '@/types';
 import {
   HiCloud,
@@ -76,12 +76,7 @@ const serviceStaggerItem: Variants = {
 };
 
 export default function ServicesSection({ services, section }: ServicesSectionProps) {
-  const [flippedId, setFlippedId] = useState<string | null>(null);
-
-  const toggleFlip = useCallback((id: string) => {
-    if (!window.matchMedia('(hover: none)').matches) return;
-    setFlippedId((prev) => (prev === id ? null : id));
-  }, []);
+  const { flippedId, animatingId, toggleFlip, handleFlipTransitionEnd } = useTouchFlip();
 
   if (services.length === 0) return null;
 
@@ -113,6 +108,7 @@ export default function ServicesSection({ services, section }: ServicesSectionPr
           const Icon = ICONS[service.iconName.toLowerCase()] ?? FiZap;
           const accent = index % ACCENT_COUNT;
           const isFlipped = flippedId === service.id;
+          const isAnimating = animatingId === service.id;
           const summary =
             service.description.trim() ||
             'Professional delivery with clean execution and production-ready quality.';
@@ -121,7 +117,7 @@ export default function ServicesSection({ services, section }: ServicesSectionPr
             <motion.div
               key={service.id}
               variants={serviceStaggerItem}
-              className={`service-card-wrap service-card-wrap--accent-${accent}${isFlipped ? ' service-card-wrap--flipped' : ''}`}
+              className={`service-card-wrap service-card-wrap--accent-${accent}${isFlipped ? ' service-card-wrap--flipped' : ''}${isAnimating ? ' service-card-wrap--animating' : ''}`}
               onClick={() => toggleFlip(service.id)}
               onKeyDown={(event) => {
                 if (event.key === 'Enter' || event.key === ' ') {
@@ -134,7 +130,10 @@ export default function ServicesSection({ services, section }: ServicesSectionPr
               aria-pressed={isFlipped}
               aria-label={`${service.title} service. Tap to see details.`}
             >
-              <div className="service-card-flip">
+              <div
+                className="service-card-flip"
+                onTransitionEnd={(event) => handleFlipTransitionEnd(service.id, event)}
+              >
                 <article className="service-card service-card--front">
                   <div className="service-card__shine" aria-hidden />
                   <div className="service-card__icon-wrap" aria-hidden>

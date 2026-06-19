@@ -1,10 +1,10 @@
 'use client';
 
-import { useCallback, useState } from 'react';
 import { motion, type Variants } from 'framer-motion';
 import Section from '@/components/ui/Section';
 import FadeUp from '@/components/ui/FadeUp';
 import { staggerContainer, viewport } from '@/lib/animations';
+import { useTouchFlip } from '@/lib/useTouchFlip';
 import type { Experience, ExperienceSection as ExperienceSectionData } from '@/types';
 import { FiBriefcase, FiRotateCw } from 'react-icons/fi';
 
@@ -40,12 +40,7 @@ function previewDescription(text: string, maxLength = 130) {
 }
 
 export default function ExperienceSection({ experiences, section }: ExperienceSectionProps) {
-  const [flippedId, setFlippedId] = useState<string | null>(null);
-
-  const toggleFlip = useCallback((id: string) => {
-    if (!window.matchMedia('(hover: none)').matches) return;
-    setFlippedId((prev) => (prev === id ? null : id));
-  }, []);
+  const { flippedId, animatingId, toggleFlip, handleFlipTransitionEnd } = useTouchFlip();
 
   if (experiences.length === 0) return null;
 
@@ -80,6 +75,7 @@ export default function ExperienceSection({ experiences, section }: ExperienceSe
             const side = index % 2 === 0 ? 'left' : 'right';
             const accent = index % ACCENT_COUNT;
             const isFlipped = flippedId === exp.id;
+            const isAnimating = animatingId === exp.id;
             const descPreview = previewDescription(exp.description);
 
             return (
@@ -91,7 +87,7 @@ export default function ExperienceSection({ experiences, section }: ExperienceSe
                 <span className="exp-timeline__dot" aria-hidden />
 
                 <div
-                  className={`exp-timeline__card-wrap exp-timeline__card-wrap--accent-${accent}${isFlipped ? ' exp-timeline__card-wrap--flipped' : ''}`}
+                  className={`exp-timeline__card-wrap exp-timeline__card-wrap--accent-${accent}${isFlipped ? ' exp-timeline__card-wrap--flipped' : ''}${isAnimating ? ' exp-timeline__card-wrap--animating' : ''}`}
                   onClick={() => toggleFlip(exp.id)}
                   onKeyDown={(event) => {
                     if (event.key === 'Enter' || event.key === ' ') {
@@ -104,7 +100,10 @@ export default function ExperienceSection({ experiences, section }: ExperienceSe
                   aria-pressed={isFlipped}
                   aria-label={`${exp.company} — ${exp.role}. Tap to flip for details.`}
                 >
-                  <div className="exp-timeline__card-flip">
+                  <div
+                    className="exp-timeline__card-flip"
+                    onTransitionEnd={(event) => handleFlipTransitionEnd(exp.id, event)}
+                  >
                     <article className="exp-timeline__card exp-timeline__card--front">
                       <div className="exp-timeline__card-shine" aria-hidden />
 

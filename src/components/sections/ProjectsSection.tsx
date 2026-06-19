@@ -1,6 +1,6 @@
 'use client';
 
-import { useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import { motion } from 'framer-motion';
 import Section from '@/components/ui/Section';
 import FadeUp from '@/components/ui/FadeUp';
@@ -37,6 +37,42 @@ const HOVER_ACCENTS = 6;
 
 export default function ProjectsSection({ projects, section }: ProjectsSectionProps) {
   const [activeProject, setActiveProject] = useState<Project | null>(null);
+  const [centeredId, setCenteredId] = useState<string | null>(null);
+  const cardRefs = useRef<Map<string, HTMLElement>>(new Map());
+
+  useEffect(() => {
+    if (!window.matchMedia('(hover: none)').matches) return;
+
+    const updateCenteredCard = () => {
+      const viewportCenter = window.innerHeight / 2;
+      let closestId: string | null = null;
+      let closestDistance = Infinity;
+
+      cardRefs.current.forEach((element, id) => {
+        const rect = element.getBoundingClientRect();
+        if (rect.bottom <= 0 || rect.top >= window.innerHeight) return;
+
+        const cardCenter = rect.top + rect.height / 2;
+        const distance = Math.abs(cardCenter - viewportCenter);
+
+        if (distance < closestDistance) {
+          closestDistance = distance;
+          closestId = id;
+        }
+      });
+
+      setCenteredId(closestId);
+    };
+
+    updateCenteredCard();
+    window.addEventListener('scroll', updateCenteredCard, { passive: true });
+    window.addEventListener('resize', updateCenteredCard);
+
+    return () => {
+      window.removeEventListener('scroll', updateCenteredCard);
+      window.removeEventListener('resize', updateCenteredCard);
+    };
+  }, [projects]);
 
   if (projects.length === 0) return null;
 
@@ -75,8 +111,14 @@ export default function ProjectsSection({ projects, section }: ProjectsSectionPr
             return (
               <motion.article
                 key={project.id}
+                ref={(element) => {
+                  if (element) cardRefs.current.set(project.id, element);
+                  else cardRefs.current.delete(project.id);
+                }}
                 variants={staggerItem}
-                className={`project-card project-card--accent-${accent}`}
+                className={`project-card project-card--accent-${accent}${
+                  centeredId === project.id ? ' project-card--pulse' : ''
+                }`}
               >
                 {project.isFeatured && (
                   <span className="project-card__badge">Featured</span>
@@ -103,16 +145,17 @@ export default function ProjectsSection({ projects, section }: ProjectsSectionPr
                   )}
                 </div>
 
-                <div className="project-card__hover">
-                  <button
-                    type="button"
-                    className="project-card__view-btn"
-                    aria-label={`View ${project.title} details`}
-                    onClick={() => setActiveProject(project)}
-                  >
+                <button
+                  type="button"
+                  className="project-card__hover"
+                  aria-label={`View ${project.title} details`}
+                  onClick={() => setActiveProject(project)}
+                >
+                  <span className="project-card__view-btn" aria-hidden>
                     <FiEye size={22} strokeWidth={1.75} />
-                  </button>
-                </div>
+                  </span>
+                  <span className="project-card__tap-label">Tap to view</span>
+                </button>
               </motion.article>
             );
           })}

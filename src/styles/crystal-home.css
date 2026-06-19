@@ -995,12 +995,20 @@ main,
   inset: 0;
   z-index: 3;
   display: flex;
+  flex-direction: column;
   align-items: center;
   justify-content: center;
+  gap: 10px;
+  margin: 0;
+  padding: 0;
+  border: none;
+  font: inherit;
   opacity: 0;
   transition: opacity 0.35s ease;
   pointer-events: none;
   overflow: hidden;
+  cursor: pointer;
+  -webkit-tap-highlight-color: transparent;
 }
 
 .project-card__hover::after {
@@ -1096,7 +1104,6 @@ main,
   border-radius: 50%;
   background: rgba(6, 8, 14, 0.72);
   color: #f8fbff;
-  cursor: pointer;
   backdrop-filter: blur(12px);
   -webkit-backdrop-filter: blur(12px);
   box-shadow: 0 10px 28px rgba(0, 0, 0, 0.35);
@@ -1107,6 +1114,21 @@ main,
     opacity 0.3s ease,
     background 0.25s ease,
     border-color 0.25s ease;
+  pointer-events: none;
+}
+
+.project-card__tap-label {
+  display: none;
+  position: relative;
+  z-index: 1;
+  font-size: 11px;
+  font-weight: 600;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: #e8ecf5;
+  opacity: 0;
+  transform: translateY(8px);
+  pointer-events: none;
 }
 
 .project-card:hover .project-card__view-btn {
@@ -1115,10 +1137,12 @@ main,
   animation: project-eye-ring 2s ease-in-out infinite;
 }
 
-.project-card__view-btn:hover {
-  background: rgba(10, 14, 22, 0.88);
-  border-color: rgba(255, 255, 255, 0.28);
-  transform: translateY(0) scale(1.08);
+@media (hover: hover) {
+  .project-card__hover:hover .project-card__view-btn {
+    background: rgba(10, 14, 22, 0.88);
+    border-color: rgba(255, 255, 255, 0.28);
+    transform: translateY(0) scale(1.08);
+  }
 }
 
 .project-card__body {
@@ -1202,6 +1226,60 @@ main,
   color: #d5dae8;
   background: rgba(255, 255, 255, 0.05);
   border: 1px solid rgba(255, 255, 255, 0.1);
+}
+
+@keyframes project-mobile-hover-pulse {
+  0%, 62%, 100% { opacity: 0; }
+  68%, 88% { opacity: 1; }
+}
+
+@keyframes project-mobile-btn-pulse {
+  0%, 62%, 100% {
+    opacity: 0;
+    transform: translateY(14px) scale(0.82);
+    box-shadow: 0 10px 28px rgba(0, 0, 0, 0.35);
+  }
+  68%, 88% {
+    opacity: 1;
+    transform: translateY(0) scale(1);
+    box-shadow:
+      0 10px 28px rgba(0, 0, 0, 0.35),
+      0 0 0 0 rgba(255, 255, 255, 0.18);
+  }
+  78% {
+    box-shadow:
+      0 12px 32px rgba(0, 0, 0, 0.4),
+      0 0 0 10px rgba(255, 255, 255, 0);
+  }
+}
+
+@keyframes project-mobile-label-pulse {
+  0%, 64%, 100% {
+    opacity: 0;
+    transform: translateY(8px);
+  }
+  70%, 86% {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+@keyframes project-mobile-body-pulse {
+  0%, 62%, 100% {
+    transform: scale(1);
+    filter: blur(0);
+    opacity: 1;
+  }
+  68%, 88% {
+    transform: scale(0.99);
+    filter: blur(0.35px);
+    opacity: 0.88;
+  }
+}
+
+@keyframes project-mobile-shine-pulse {
+  0%, 66%, 100% { transform: translateX(-120%) rotate(12deg); }
+  74%, 86% { transform: translateX(120%) rotate(12deg); }
 }
 
 /* Project detail modal */
@@ -1636,6 +1714,7 @@ main,
   .project-card,
   .project-card__body,
   .project-card__view-btn,
+  .project-card__tap-label,
   .project-card__hover::after,
   .skills-category-card,
   .skills-category-card::after,
@@ -1651,6 +1730,114 @@ main,
   .skills-bar__fill,
   .skills-bar__fill::after {
     animation: none;
+  }
+}
+
+@media (hover: none) {
+  .project-card:hover {
+    transform: none;
+    box-shadow:
+      inset 0 1px 0 rgba(255, 255, 255, 0.06),
+      0 18px 40px rgba(0, 0, 0, 0.28);
+    border-color: rgba(255, 255, 255, 0.1) !important;
+  }
+
+  .project-card:hover::before {
+    opacity: 0;
+  }
+
+  .project-card:hover .project-card__hover {
+    opacity: 0;
+    pointer-events: auto;
+  }
+
+  .project-card:hover .project-card__hover::after {
+    transform: translateX(-120%) rotate(12deg);
+  }
+
+  .project-card:hover .project-card__body {
+    transform: none;
+    filter: none;
+    opacity: 1;
+  }
+
+  .project-card:hover .project-card__view-btn {
+    transform: translateY(14px) scale(0.82);
+    opacity: 0;
+    animation: none;
+  }
+
+  .project-card__hover {
+    pointer-events: auto;
+    opacity: 0;
+    transition: none;
+  }
+
+  .project-card__hover::after {
+    transition: none;
+  }
+
+  .project-card__view-btn {
+    transition: none;
+  }
+
+  .project-card__tap-label {
+    display: none;
+    transition: none;
+  }
+
+  .project-card__body {
+    transition: none;
+  }
+
+  .project-card--pulse .project-card__hover {
+    animation: project-mobile-hover-pulse 2.8s ease-in-out infinite;
+  }
+
+  .project-card--pulse .project-card__hover::after {
+    animation: project-mobile-shine-pulse 2.8s ease-in-out infinite;
+  }
+
+  .project-card--pulse .project-card__view-btn {
+    animation: project-mobile-btn-pulse 2.8s ease-in-out infinite;
+  }
+
+  .project-card--pulse .project-card__tap-label {
+    display: block;
+    animation: project-mobile-label-pulse 2.8s ease-in-out infinite;
+  }
+
+  .project-card--pulse .project-card__body {
+    animation: project-mobile-body-pulse 2.8s ease-in-out infinite;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) and (hover: none) {
+  .project-card--pulse .project-card__hover {
+    opacity: 1;
+    animation: none;
+  }
+
+  .project-card--pulse .project-card__view-btn {
+    opacity: 1;
+    transform: translateY(0) scale(1);
+    animation: none;
+  }
+
+  .project-card--pulse .project-card__tap-label {
+    display: block;
+    opacity: 1;
+    transform: none;
+    animation: none;
+  }
+
+  .project-card--pulse .project-card__body {
+    animation: none;
+  }
+
+  .project-card--pulse .project-card__hover::after {
+    animation: none;
+    transform: translateX(120%) rotate(12deg);
   }
 }
 
@@ -2474,55 +2661,10 @@ main,
     grid-column: 2;
     justify-self: stretch;
     width: 100%;
-    perspective: none;
-  }
-
-  .exp-timeline__card-flip {
-    transform: none !important;
-    transform-style: flat;
-    transition: none;
   }
 
   .exp-timeline__card {
     padding: 18px 16px 20px;
-    min-height: 0;
-    backface-visibility: visible;
-    -webkit-backface-visibility: visible;
-    transform: none !important;
-    -webkit-font-smoothing: antialiased;
-    text-rendering: optimizeLegibility;
-  }
-
-  .exp-timeline__card--front,
-  .exp-timeline__card--back {
-    transform: none !important;
-    transition: opacity 0.28s ease, visibility 0.28s ease;
-  }
-
-  .exp-timeline__card--back {
-    opacity: 0;
-    visibility: hidden;
-    pointer-events: none;
-    position: absolute;
-    inset: 0;
-    width: 100%;
-  }
-
-  .exp-timeline__card-wrap--flipped .exp-timeline__card--front {
-    opacity: 0;
-    visibility: hidden;
-    pointer-events: none;
-    position: absolute;
-    inset: 0;
-    width: 100%;
-  }
-
-  .exp-timeline__card-wrap--flipped .exp-timeline__card--back {
-    opacity: 1;
-    visibility: visible;
-    pointer-events: auto;
-    position: relative;
-    inset: auto;
   }
 
   .exp-timeline__card-shine {
@@ -2860,53 +3002,6 @@ main,
 }
 
 @media (max-width: 900px) {
-  .service-card-wrap {
-    perspective: none;
-    min-height: 0;
-  }
-
-  .service-card-flip {
-    transform: none !important;
-    transform-style: flat;
-    transition: none;
-    min-height: 0;
-  }
-
-  .service-card {
-    backface-visibility: visible;
-    -webkit-backface-visibility: visible;
-    transform: none !important;
-    -webkit-font-smoothing: antialiased;
-    text-rendering: optimizeLegibility;
-  }
-
-  .service-card--back {
-    opacity: 0;
-    visibility: hidden;
-    pointer-events: none;
-    position: absolute;
-    inset: 0;
-    width: 100%;
-    transition: opacity 0.28s ease, visibility 0.28s ease;
-  }
-
-  .service-card-wrap--flipped .service-card--front {
-    opacity: 0;
-    visibility: hidden;
-    pointer-events: none;
-    position: absolute;
-    inset: 0;
-    width: 100%;
-  }
-
-  .service-card-wrap--flipped .service-card--back {
-    opacity: 1;
-    visibility: visible;
-    pointer-events: auto;
-    position: relative;
-    inset: auto;
-  }
-
   .service-card__hint-desktop {
     display: none;
   }
@@ -3353,55 +3448,10 @@ main,
 }
 
 @media (max-width: 900px) {
-  .blog-card-wrap--flippable {
-    perspective: none;
-  }
-
-  .blog-card-flip {
-    transform: none !important;
-    transform-style: flat;
-    transition: none;
-    height: 100%;
-  }
-
-  .blog-card {
-    backface-visibility: visible;
-    -webkit-backface-visibility: visible;
-    transform: none !important;
-  }
-
-  .blog-card--back {
-    opacity: 0;
-    visibility: hidden;
-    pointer-events: none;
-    position: absolute;
-    inset: 0;
-    width: 100%;
-    height: 100%;
-    transition: opacity 0.28s ease, visibility 0.28s ease;
-  }
-
-  .blog-card-wrap--flipped .blog-card--front {
-    opacity: 0;
-    visibility: hidden;
-    pointer-events: none;
-    position: absolute;
-    inset: 0;
-    width: 100%;
-    height: 100%;
-  }
-
-  .blog-card-wrap--flipped .blog-card--back {
-    opacity: 1;
-    visibility: visible;
-    pointer-events: auto;
-    position: relative;
-    transform: none;
-    min-height: var(--blog-card-height-flip, 228px);
-  }
-
+  .blog-card-wrap--flippable:hover,
   .blog-card-wrap--flipped {
     height: var(--blog-card-height-flip, 228px);
+    z-index: 5;
   }
 
   .blog-card__hint-desktop {
@@ -3441,6 +3491,112 @@ main,
   .blog-card-wrap--flipped .blog-card-flip,
   .blog-card-wrap--flippable:hover .blog-card-flip {
     transform: none;
+  }
+}
+
+/* Touch flip cards — 3D only while animating, crisp flat faces at rest */
+@media (hover: none) {
+  .exp-timeline__card-wrap,
+  .service-card-wrap,
+  .blog-card-wrap--flippable {
+    perspective: 1400px;
+  }
+
+  .exp-timeline__card-wrap:not(.exp-timeline__card-wrap--animating) .exp-timeline__card-flip,
+  .service-card-wrap:not(.service-card-wrap--animating) .service-card-flip,
+  .blog-card-wrap--flippable:not(.blog-card-wrap--animating) .blog-card-flip {
+    transform: none !important;
+    transition: none;
+  }
+
+  .exp-timeline__card-wrap:not(.exp-timeline__card-wrap--animating) .exp-timeline__card,
+  .service-card-wrap:not(.service-card-wrap--animating) .service-card,
+  .blog-card-wrap--flippable:not(.blog-card-wrap--animating) .blog-card {
+    backface-visibility: visible;
+    -webkit-backface-visibility: visible;
+    transform: none !important;
+    -webkit-font-smoothing: subpixel-antialiased;
+    text-rendering: geometricPrecision;
+  }
+
+  .exp-timeline__card-wrap:not(.exp-timeline__card-wrap--animating):not(.exp-timeline__card-wrap--flipped) .exp-timeline__card--back,
+  .service-card-wrap:not(.service-card-wrap--animating):not(.service-card-wrap--flipped) .service-card--back,
+  .blog-card-wrap--flippable:not(.blog-card-wrap--animating):not(.blog-card-wrap--flipped) .blog-card--back {
+    opacity: 0;
+    visibility: hidden;
+    pointer-events: none;
+    position: absolute;
+    inset: 0;
+    width: 100%;
+  }
+
+  .exp-timeline__card-wrap:not(.exp-timeline__card-wrap--animating).exp-timeline__card-wrap--flipped .exp-timeline__card--front,
+  .service-card-wrap:not(.service-card-wrap--animating).service-card-wrap--flipped .service-card--front,
+  .blog-card-wrap--flippable:not(.blog-card-wrap--animating).blog-card-wrap--flipped .blog-card--front {
+    opacity: 0;
+    visibility: hidden;
+    pointer-events: none;
+    position: absolute;
+    inset: 0;
+    width: 100%;
+  }
+
+  .exp-timeline__card-wrap:not(.exp-timeline__card-wrap--animating).exp-timeline__card-wrap--flipped .exp-timeline__card--back,
+  .service-card-wrap:not(.service-card-wrap--animating).service-card-wrap--flipped .service-card--back,
+  .blog-card-wrap--flippable:not(.blog-card-wrap--animating).blog-card-wrap--flipped .blog-card--back {
+    opacity: 1;
+    visibility: visible;
+    position: relative;
+    z-index: 1;
+  }
+
+  .exp-timeline__card-wrap--animating .exp-timeline__card-flip,
+  .service-card-wrap--animating .service-card-flip,
+  .blog-card-wrap--flippable.blog-card-wrap--animating .blog-card-flip {
+    transition: transform 0.65s cubic-bezier(0.4, 0.2, 0.2, 1);
+    transform-style: preserve-3d;
+    -webkit-transform-style: preserve-3d;
+  }
+
+  .exp-timeline__card-wrap--animating:not(.exp-timeline__card-wrap--flipped) .exp-timeline__card-flip,
+  .service-card-wrap--animating:not(.service-card-wrap--flipped) .service-card-flip,
+  .blog-card-wrap--flippable.blog-card-wrap--animating:not(.blog-card-wrap--flipped) .blog-card-flip {
+    transform: rotateY(0deg);
+  }
+
+  .exp-timeline__card-wrap--animating.exp-timeline__card-wrap--flipped .exp-timeline__card-flip,
+  .service-card-wrap--animating.service-card-wrap--flipped .service-card-flip,
+  .blog-card-wrap--flippable.blog-card-wrap--animating.blog-card-wrap--flipped .blog-card-flip {
+    transform: rotateY(180deg);
+  }
+
+  .exp-timeline__card-wrap--animating .exp-timeline__card,
+  .service-card-wrap--animating .service-card,
+  .blog-card-wrap--flippable.blog-card-wrap--animating .blog-card {
+    backface-visibility: hidden;
+    -webkit-backface-visibility: hidden;
+    opacity: 1;
+    visibility: visible;
+    pointer-events: none;
+    transition: none;
+  }
+
+  .exp-timeline__card-wrap--animating .exp-timeline__card--front,
+  .service-card-wrap--animating .service-card--front,
+  .blog-card-wrap--flippable.blog-card-wrap--animating .blog-card--front {
+    transform: rotateY(0deg) translateZ(1px);
+  }
+
+  .exp-timeline__card-wrap--animating .exp-timeline__card--back,
+  .service-card-wrap--animating .service-card--back,
+  .blog-card-wrap--flippable.blog-card-wrap--animating .blog-card--back {
+    transform: rotateY(180deg) translateZ(1px);
+  }
+
+  .exp-timeline__card-shine,
+  .service-card__shine,
+  .blog-card__shine {
+    opacity: 0.3;
   }
 }
 
