@@ -2,7 +2,7 @@ import Container from '@/components/ui/Container';
 import { buildContactLinks } from '@/lib/contact';
 import { getDisplayName } from '@/lib/utils';
 import type { Contact, Profile } from '@/types';
-import { FaFacebook, FaGithub, FaInstagram, FaWhatsapp, FaXTwitter, FaYoutube } from 'react-icons/fa6';
+import { FaFacebook, FaGithub, FaInstagram, FaLinkedin, FaWhatsapp, FaXTwitter, FaYoutube } from 'react-icons/fa6';
 import { FiGlobe, FiMail } from 'react-icons/fi';
 
 interface FooterProps {
@@ -16,6 +16,7 @@ const FOOTER_ICONS: Record<string, React.ComponentType<{ size?: number }>> = {
   website: FiGlobe,
   instagram: FaInstagram,
   github: FaGithub,
+  linkedin: FaLinkedin,
   facebook: FaFacebook,
   twitter: FaXTwitter,
   youtube: FaYoutube,

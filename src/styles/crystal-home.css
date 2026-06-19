@@ -3834,6 +3834,12 @@ main,
   background: #24292f;
 }
 
+.contact-social-btn--linkedin {
+  color: #fff;
+  background: #0a66c2;
+  box-shadow: 0 3px 10px rgba(10, 102, 194, 0.2);
+}
+
 .contact-social-btn--website {
   color: #2dd4bf;
   background: rgba(45, 212, 191, 0.12);
@@ -3867,6 +3873,11 @@ main,
 .contact-social-btn--github:hover {
   border-color: rgba(255, 255, 255, 0.2);
   background: #2f363d;
+}
+
+.contact-social-btn--linkedin:hover {
+  border-color: rgba(10, 102, 194, 0.35);
+  background: #0a66c2;
 }
 
 .contact-social-btn:hover {

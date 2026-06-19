@@ -125,6 +125,7 @@ export interface Contact {
   website: string;
   instagram: string;
   github: string;
+  linkedin: string;
   facebook: string;
   twitter: string;
   youtube: string;

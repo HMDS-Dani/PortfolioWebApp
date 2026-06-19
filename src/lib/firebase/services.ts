@@ -361,6 +361,7 @@ export async function getContact(): Promise<Contact | null> {
       website: data.website ?? '',
       instagram: data.instagram ?? '',
       github: data.github ?? '',
+      linkedin: data.linkedin ?? '',
       facebook: data.facebook ?? '',
       twitter: data.twitter ?? '',
       youtube: data.youtube ?? '',

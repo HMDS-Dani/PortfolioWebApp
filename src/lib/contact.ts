@@ -67,6 +67,21 @@ export function normalizeGitHubUrl(value: string): string | null {
   return `https://github.com/${username}`;
 }
 
+export function normalizeLinkedInUrl(value: string): string | null {
+  const raw = trim(value);
+  if (!raw) return null;
+  if (/^https?:\/\//i.test(raw)) return raw;
+  const slug = raw
+    .replace(/^@/, '')
+    .replace(/^(https?:\/\/)?(www\.)?linkedin\.com\//i, '')
+    .split(/[/?#]/)[0];
+  if (!slug) return null;
+  if (/^(in|company|school|showcase)\//i.test(slug)) {
+    return `https://linkedin.com/${slug}`;
+  }
+  return `https://linkedin.com/in/${slug}`;
+}
+
 export function normalizeTwitterUrl(value: string): string | null {
   const raw = trim(value);
   if (!raw) return null;
@@ -140,6 +155,11 @@ export function buildContactLinks(contact: Contact | null): {
   const github = normalizeGitHubUrl(contact.github);
   if (github) {
     socials.push({ id: 'github', label: 'GitHub', href: github, external: true });
+  }
+
+  const linkedin = normalizeLinkedInUrl(contact.linkedin);
+  if (linkedin) {
+    socials.push({ id: 'linkedin', label: 'LinkedIn', href: linkedin, external: true });
   }
 
   const facebook = normalizeFacebookUrl(contact.facebook);
